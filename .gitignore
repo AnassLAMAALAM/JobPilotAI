@@ -1,0 +1,27 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*credentials*.json
+!n8n/01-job-search.json
+!n8n/02-ai-matching.json
+
+# User data and documents
+*.pdf
+*.docx
+*.xlsx
+*.csv
+cv/
+resumes/
+
+# Local artifacts
+node_modules/
+dist/
+build/
+__pycache__/
+*.pyc
+.DS_Store
+.vscode/
+.idea/
