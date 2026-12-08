@@ -1,0 +1,196 @@
+{
+  "name": "JobPilot AI - Send Application",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "jobpilot-send",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-send",
+      "name": "Webhook Send",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        200,
+        320
+      ],
+      "webhookId": "b7e3c1d2-5a4f-4e8b-9c6d-2f1a0e9d8c7b"
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body || {};\nconst EMAIL = /^[^\\s@<>,;\"]+@[^\\s@<>,;\"]+\\.[a-zA-Z]{2,}$/;\nconst fail = error => [{ json: { ok: false, error } }];\nif (b.confirmed !== true) return fail('Sending must be confirmed by the user.');\nconst from = String(b.from || '').trim(), to = String(b.to || '').trim();\nif (!EMAIL.test(from)) return fail('Sender email is invalid. Set your email in the CV card.');\nif (!EMAIL.test(to)) return fail('Recipient email is invalid.');\nconst fromName = String(b.fromName || '').replace(/[\\r\\n<>\"]/g, '').trim().slice(0, 80);\nconst subject = String(b.subject || '').replace(/[\\r\\n]+/g, ' ').trim().slice(0, 200);\nconst body = String(b.body || '').trim().slice(0, 8000);\nif (!subject || !body) return fail('Subject and message are required.');\nconst item = { json: { ok: true, from: fromName ? `${fromName} <${from}>` : from, to, subject, body, cvName: '' } };\nconst cv = b.cv;\nif (cv) {\n  const MIME = { pdf: 'application/pdf', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', doc: 'application/msword', txt: 'text/plain' };\n  const name = String(cv.name || 'cv').replace(/[^\\w.\\- ]/g, '_').slice(0, 100);\n  const ext = (name.split('.').pop() || '').toLowerCase();\n  const data = String(cv.base64 || '');\n  if (!MIME[ext]) return fail('CV must be a PDF, DOCX, DOC or TXT file.');\n  if (!data || data.length > 3000000 || !/^[A-Za-z0-9+/=]+$/.test(data)) return fail('CV file is missing, too large (max 2 MB) or corrupted.');\n  item.binary = { cv: { data, mimeType: MIME[ext], fileName: name, fileExtension: ext } };\n  item.json.cvName = name;\n}\nreturn [item];"
+      },
+      "id": "validate-request",
+      "name": "Validate Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.ok }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "is-valid",
+      "name": "Is Valid",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        680,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $json.from }}",
+        "toEmail": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.body }}",
+        "options": {
+          "attachments": "={{ $json.cvName ? 'cv' : '' }}",
+          "appendAttribution": false
+        }
+      },
+      "id": "send-email",
+      "name": "Send Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        920,
+        220
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "jpSmtpGmail00001",
+          "name": "JobPilot Gmail SMTP"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ sent: true, to: $('Validate Request').item.json.to, at: $now.toISO() }) }}",
+        "options": {}
+      },
+      "id": "respond-sent",
+      "name": "Respond Sent",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1180,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ sent: false, error: String(($json.error && $json.error.message) || $json.error || 'Sending failed. Check the JobPilot Gmail SMTP credential in n8n.') }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "respond-error",
+      "name": "Respond Error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1180,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# JobPilot AI | Send application\nSends ONE email the user has reviewed and confirmed in the dashboard, optionally with their CV attached. Never triggered automatically.\nNeeds the **JobPilot Gmail SMTP** credential (Gmail + app password).",
+        "height": 170,
+        "width": 640
+      },
+      "id": "sticky-note",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        200,
+        40
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook Send": {
+      "main": [
+        [
+          {
+            "node": "Validate Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Request": {
+      "main": [
+        [
+          {
+            "node": "Is Valid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Valid": {
+      "main": [
+        [
+          {
+            "node": "Send Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Email": {
+      "main": [
+        [
+          {
+            "node": "Respond Sent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}

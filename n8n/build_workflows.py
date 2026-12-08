@@ -19,7 +19,7 @@ return [{json:{keyword}}];'''},2),
  node('Remotive API','n8n-nodes-base.httpRequest',[690,300],{'method':'GET','url':'https://remotive.com/api/remote-jobs','sendQuery':True,'queryParameters':{'parameters':[{'name':'search','value':'={{ $json.keyword }}'},{'name':'limit','value':'10'}]},'options':{'timeout':30000}},4.2),
  node('Format Jobs','n8n-nodes-base.code',[940,300],{'jsCode':'''const data = $input.first().json;
 const jobs = Array.isArray(data.jobs) ? data.jobs.slice(0,10) : [];
-return [{json:{jobs:jobs.map(j=>({id:j.id,title:j.title,company_name:j.company_name,candidate_required_location:j.candidate_required_location,url:j.url,description:j.description}))}}];'''},2),
+return [{json:{jobs:jobs.map(j=>({id:j.id,title:j.title,company_name:j.company_name,candidate_required_location:j.candidate_required_location,url:j.url,category:j.category,tags:Array.isArray(j.tags)?j.tags.map(t=>String(t).trim()).filter(Boolean):[],description:j.description}))}}];'''},2),
  node('Respond Search','n8n-nodes-base.respondToWebhook',[1180,300],{'respondWith':'json','responseBody':'={{ JSON.stringify($json) }}','options':{}},1.1),
  node('Sticky Note','n8n-nodes-base.stickyNote',[200,50],{'content':'# JobPilot AI | Anass Lamaalam\nSearches public Remotive listings. Credit Remotive and link to original jobs. Limit API calls and do not scrape protected sites.\n**Academic demonstration.**', 'height':160,'width':570},1)
 ]

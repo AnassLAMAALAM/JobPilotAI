@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1222 587" width="1222" height="587" font-family="Inter, Segoe UI, Arial, sans-serif">
+<defs><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.3" fill="#d4d9e4"/></pattern><filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0b1b34" flood-opacity=".12"/></filter><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9aa5b8"/></marker></defs>
+<rect width="1222" height="587" rx="18" fill="#f6f7fb"/><rect width="1222" height="587" rx="18" fill="url(#dots)"/>
+<text x="24" y="34" font-size="17" font-weight="700" fill="#0b1b34">JobPilot AI - AI Matching</text>
+<text x="24" y="54" font-size="12" fill="#6b7a93">n8n workflow · generated from 02-ai-matching.json</text>
+<rect x="80" y="100" width="610" height="78" rx="10" fill="#fff8d6" stroke="#f1dd8a"/>
+<text x="94" y="124" font-size="13" font-weight="700" fill="#5c4a00">JobPilot AI | Anass Lamaalam</text>
+<text x="94" y="142" font-size="11.5" font-weight="400" fill="#5c4a00">Local AI via Ollama + Llama 3.2. Never paste real sensitive CV data into public demos. No</text>
+<text x="94" y="160" font-size="11.5" font-weight="400" fill="#5c4a00">automatic application sending.</text>
+<path d="M162 401.0 C244.0 401.0 244.0 401.0 326 401.0" fill="none" stroke="#9aa5b8" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M422 401.0 C499.0 401.0 499.0 401.0 576 401.0" fill="none" stroke="#9aa5b8" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M672 401.0 C744.0 401.0 744.0 401.0 816 401.0" fill="none" stroke="#9aa5b8" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M912 401.0 C984.0 401.0 984.0 401.0 1056 401.0" fill="none" stroke="#9aa5b8" stroke-width="2" marker-end="url(#arr)"/>
+<g filter="url(#sh)"><rect x="70" y="355" width="92" height="92" rx="16" fill="#fff" stroke="#e1e5ee" stroke-width="1.5"/></g>
+<rect x="70" y="355" width="6" height="92" rx="3" fill="#ff6d5a"/>
+<circle cx="119.0" cy="401.0" r="24" fill="#ff6d5a" fill-opacity=".12"/>
+<text x="119.0" y="408.0" text-anchor="middle" font-size="20" font-weight="700" fill="#ff6d5a">⚡</text>
+<text x="116.0" y="469" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0b1b34">Webhook Match</text>
+<text x="116.0" y="485" text-anchor="middle" font-size="10.5" fill="#8794a8">Webhook</text>
+<g filter="url(#sh)"><rect x="330" y="355" width="92" height="92" rx="16" fill="#fff" stroke="#e1e5ee" stroke-width="1.5"/></g>
+<rect x="330" y="355" width="6" height="92" rx="3" fill="#ff9922"/>
+<circle cx="379.0" cy="401.0" r="24" fill="#ff9922" fill-opacity=".12"/>
+<text x="379.0" y="408.0" text-anchor="middle" font-size="20" font-weight="700" fill="#ff9922">{ }</text>
+<text x="376.0" y="469" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0b1b34">Prepare Prompt</text>
+<text x="376.0" y="485" text-anchor="middle" font-size="10.5" fill="#8794a8">Code</text>
+<g filter="url(#sh)"><rect x="580" y="355" width="92" height="92" rx="16" fill="#fff" stroke="#e1e5ee" stroke-width="1.5"/></g>
+<rect x="580" y="355" width="6" height="92" rx="3" fill="#2f7cf6"/>
+<circle cx="629.0" cy="401.0" r="24" fill="#2f7cf6" fill-opacity=".12"/>
+<text x="629.0" y="408.0" text-anchor="middle" font-size="20" font-weight="700" fill="#2f7cf6">⇄</text>
+<text x="626.0" y="469" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0b1b34">Ollama Generate</text>
+<text x="626.0" y="485" text-anchor="middle" font-size="10.5" fill="#8794a8">HTTP Request</text>
+<g filter="url(#sh)"><rect x="820" y="355" width="92" height="92" rx="16" fill="#fff" stroke="#e1e5ee" stroke-width="1.5"/></g>
+<rect x="820" y="355" width="6" height="92" rx="3" fill="#ff9922"/>
+<circle cx="869.0" cy="401.0" r="24" fill="#ff9922" fill-opacity=".12"/>
+<text x="869.0" y="408.0" text-anchor="middle" font-size="20" font-weight="700" fill="#ff9922">{ }</text>
+<text x="866.0" y="469" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0b1b34">Format Analysis</text>
+<text x="866.0" y="485" text-anchor="middle" font-size="10.5" fill="#8794a8">Code</text>
+<g filter="url(#sh)"><rect x="1060" y="355" width="92" height="92" rx="16" fill="#fff" stroke="#e1e5ee" stroke-width="1.5"/></g>
+<rect x="1060" y="355" width="6" height="92" rx="3" fill="#7c3aed"/>
+<circle cx="1109.0" cy="401.0" r="24" fill="#7c3aed" fill-opacity=".12"/>
+<text x="1109.0" y="408.0" text-anchor="middle" font-size="20" font-weight="700" fill="#7c3aed">↩</text>
+<text x="1106.0" y="469" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0b1b34">Respond Match</text>
+<text x="1106.0" y="485" text-anchor="middle" font-size="10.5" fill="#8794a8">Respond</text>
+</svg>

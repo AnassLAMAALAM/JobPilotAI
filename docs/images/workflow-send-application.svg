@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1212 712" width="1212" height="712" font-family="Inter, Segoe UI, Arial, sans-serif">
+<defs><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.3" fill="#d4d9e4"/></pattern><filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0b1b34" flood-opacity=".12"/></filter><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9aa5b8"/></marker></defs>
+<rect width="1212" height="712" rx="18" fill="#f6f7fb"/><rect width="1212" height="712" rx="18" fill="url(#dots)"/>
+<text x="24" y="34" font-size="17" font-weight="700" fill="#0b1b34">JobPilot AI - Send Application</text>
+<text x="24" y="54" font-size="12" fill="#6b7a93">n8n workflow · generated from 03-send-application.json</text>
+<rect x="70" y="100" width="640" height="96" rx="10" fill="#fff8d6" stroke="#f1dd8a"/>
+<text x="84" y="124" font-size="13" font-weight="700" fill="#5c4a00">JobPilot AI | Send application</text>
+<text x="84" y="142" font-size="11.5" font-weight="400" fill="#5c4a00">Sends ONE email the user has reviewed and confirmed in the dashboard, optionally with their CV</text>
+<text x="84" y="160" font-size="11.5" font-weight="400" fill="#5c4a00">attached. Never triggered automatically.</text>
+<text x="84" y="178" font-size="11.5" font-weight="400" fill="#5c4a00">Needs the JobPilot Gmail SMTP credential (Gmail + app password).</text>
+<path d="M162 426.0 C234.0 426.0 234.0 426.0 306 426.0" fill="none" stroke="#9aa5b8" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M402 426.0 C474.0 426.0 474.0 426.0 546 426.0" fill="none" stroke="#9aa5b8" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M642 410.6666666666667 C714.0 410.6666666666667 714.0 326.0 786 326.0" fill="none" stroke="#9aa5b8" stroke-width="2" marker-end="url(#arr)"/>
+<text x="650" y="404.6666666666667" font-size="11" font-weight="600" fill="#22a06b">true</text>
+<path d="M642 441.3333333333333 C844.0 441.3333333333333 844.0 526.0 1046 526.0" fill="none" stroke="#9aa5b8" stroke-width="2" marker-end="url(#arr)"/>
+<text x="650" y="435.3333333333333" font-size="11" font-weight="600" fill="#d6336c">false</text>
+<path d="M882 310.6666666666667 C964.0 310.6666666666667 964.0 246.0 1046 246.0" fill="none" stroke="#9aa5b8" stroke-width="2" marker-end="url(#arr)"/>
+<text x="890" y="304.6666666666667" font-size="11" font-weight="600" fill="#22a06b">success</text>
+<path d="M882 341.3333333333333 C964.0 341.3333333333333 964.0 526.0 1046 526.0" fill="none" stroke="#9aa5b8" stroke-width="2" marker-end="url(#arr)"/>
+<text x="890" y="335.3333333333333" font-size="11" font-weight="600" fill="#d6336c">error</text>
+<g filter="url(#sh)"><rect x="70" y="380" width="92" height="92" rx="16" fill="#fff" stroke="#e1e5ee" stroke-width="1.5"/></g>
+<rect x="70" y="380" width="6" height="92" rx="3" fill="#ff6d5a"/>
+<circle cx="119.0" cy="426.0" r="24" fill="#ff6d5a" fill-opacity=".12"/>
+<text x="119.0" y="433.0" text-anchor="middle" font-size="20" font-weight="700" fill="#ff6d5a">⚡</text>
+<text x="116.0" y="494" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0b1b34">Webhook Send</text>
+<text x="116.0" y="510" text-anchor="middle" font-size="10.5" fill="#8794a8">Webhook</text>
+<g filter="url(#sh)"><rect x="310" y="380" width="92" height="92" rx="16" fill="#fff" stroke="#e1e5ee" stroke-width="1.5"/></g>
+<rect x="310" y="380" width="6" height="92" rx="3" fill="#ff9922"/>
+<circle cx="359.0" cy="426.0" r="24" fill="#ff9922" fill-opacity=".12"/>
+<text x="359.0" y="433.0" text-anchor="middle" font-size="20" font-weight="700" fill="#ff9922">{ }</text>
+<text x="356.0" y="494" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0b1b34">Validate Request</text>
+<text x="356.0" y="510" text-anchor="middle" font-size="10.5" fill="#8794a8">Code</text>
+<g filter="url(#sh)"><rect x="550" y="380" width="92" height="92" rx="16" fill="#fff" stroke="#e1e5ee" stroke-width="1.5"/></g>
+<rect x="550" y="380" width="6" height="92" rx="3" fill="#22a06b"/>
+<circle cx="599.0" cy="426.0" r="24" fill="#22a06b" fill-opacity=".12"/>
+<text x="599.0" y="433.0" text-anchor="middle" font-size="20" font-weight="700" fill="#22a06b">⑂</text>
+<text x="596.0" y="494" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0b1b34">Is Valid</text>
+<text x="596.0" y="510" text-anchor="middle" font-size="10.5" fill="#8794a8">IF</text>
+<g filter="url(#sh)"><rect x="790" y="280" width="92" height="92" rx="16" fill="#fff" stroke="#e1e5ee" stroke-width="1.5"/></g>
+<rect x="790" y="280" width="6" height="92" rx="3" fill="#d6336c"/>
+<circle cx="839.0" cy="326.0" r="24" fill="#d6336c" fill-opacity=".12"/>
+<text x="839.0" y="333.0" text-anchor="middle" font-size="20" font-weight="700" fill="#d6336c">✉</text>
+<text x="836.0" y="394" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0b1b34">Send Email</text>
+<text x="836.0" y="410" text-anchor="middle" font-size="10.5" fill="#8794a8">Send Email</text>
+<g filter="url(#sh)"><rect x="1050" y="200" width="92" height="92" rx="16" fill="#fff" stroke="#e1e5ee" stroke-width="1.5"/></g>
+<rect x="1050" y="200" width="6" height="92" rx="3" fill="#7c3aed"/>
+<circle cx="1099.0" cy="246.0" r="24" fill="#7c3aed" fill-opacity=".12"/>
+<text x="1099.0" y="253.0" text-anchor="middle" font-size="20" font-weight="700" fill="#7c3aed">↩</text>
+<text x="1096.0" y="314" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0b1b34">Respond Sent</text>
+<text x="1096.0" y="330" text-anchor="middle" font-size="10.5" fill="#8794a8">Respond</text>
+<g filter="url(#sh)"><rect x="1050" y="480" width="92" height="92" rx="16" fill="#fff" stroke="#e1e5ee" stroke-width="1.5"/></g>
+<rect x="1050" y="480" width="6" height="92" rx="3" fill="#7c3aed"/>
+<circle cx="1099.0" cy="526.0" r="24" fill="#7c3aed" fill-opacity=".12"/>
+<text x="1099.0" y="533.0" text-anchor="middle" font-size="20" font-weight="700" fill="#7c3aed">↩</text>
+<text x="1096.0" y="594" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0b1b34">Respond Error</text>
+<text x="1096.0" y="610" text-anchor="middle" font-size="10.5" fill="#8794a8">Respond</text>
+</svg>
