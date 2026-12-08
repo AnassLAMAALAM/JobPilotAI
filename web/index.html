@@ -1,4 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>JobPilot AI</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg"><meta name="theme-color" content="#4f46e5">
+<meta name="description" content="JobPilot AI: search 6 job sources at once, see your skill match instantly, and get a private AI fit analysis that runs on your own machine.">
+<meta property="og:title" content="JobPilot AI: local-first job discovery"><meta property="og:description" content="Search LinkedIn, Indeed and 5 remote job boards at once. Skill match in real time, private local AI analysis.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -28,7 +31,7 @@ svg.i{width:18px;height:18px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-
 aside{position:sticky;top:0;height:100vh;width:264px;flex:0 0 264px;display:flex;flex-direction:column;padding:22px 16px;color:#c7d0ea;
   background:radial-gradient(600px 300px at 0% 0%,#4f46e533,transparent 60%),radial-gradient(500px 300px at 100% 100%,#7c3aed26,transparent 60%),linear-gradient(180deg,#0c1431,#111a3f)}
 .brand{display:flex;align-items:center;gap:11px;padding:4px 8px 22px}
-.brand .mark{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:18px;background:linear-gradient(135deg,#818cf8,#a78bfa 55%,#34d399);box-shadow:0 8px 20px -6px #818cf8aa}
+.brand .mark{width:40px;height:40px;border-radius:11px;display:block;flex:0 0 40px;box-shadow:0 8px 22px -6px #7c3aedaa}
 .brand b{display:block;color:#fff;font:800 17px 'Plus Jakarta Sans',sans-serif;letter-spacing:-.01em}
 .brand small{font-size:11.5px;color:#8f9bc4}
 .nav-label{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#6f7aa6;padding:0 12px;margin:6px 0 8px}
@@ -155,6 +158,7 @@ textarea{resize:vertical;min-height:120px;line-height:1.6}
 .srcf button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
 .srcf button:focus-visible{outline:2px solid #818cf8}
 .srcf .n{font-size:11px;opacity:.75}
+.srcf button.more{border-style:dashed;color:var(--brand)}
 .pager{display:flex;justify-content:center;align-items:center;gap:6px;margin:16px 0 4px;flex-wrap:wrap}
 .pager button{all:unset;cursor:pointer;min-width:34px;height:34px;padding:0 10px;box-sizing:border-box;border-radius:9px;display:inline-grid;place-items:center;font-size:13px;font-weight:600;color:var(--ink);background:#fff;border:1px solid #e3e7f0}
 .pager button:hover:not(:disabled){border-color:#c7cdf9;color:var(--brand)}
@@ -310,7 +314,7 @@ code{font-family:ui-monospace,'Cascadia Code',Consolas,monospace;font-size:12.5p
 
 <div class="app">
 <aside>
-  <div class="brand"><div class="mark">✦</div><div><b>JobPilot AI</b><small>Local-first job assistant</small></div></div>
+  <div class="brand"><img class="mark" src="logo.svg" alt="" width="40" height="40"><div><b>JobPilot AI</b><small>Local-first job assistant</small></div></div>
   <div class="nav-label">Workspace</div>
   <nav aria-label="Main">
     <button data-view="discover"><svg class="i"><use href="#i-search"/></svg><span>Discover<span class="full"> jobs</span></span><span class="count" id="n-jobs"></span></button>
@@ -578,7 +582,7 @@ $('skill-add').onblur=()=>{const v=$('skill-add').value;if(v.trim()){addSkills(p
 
 // ---- Search ----
 let lastJobs=null,lastSources=null,applyFilter=store.get('jobpilot.filter','all');
-let srcFilter='all',page=1,lastQuery='';const PAGE_SIZE=10;
+let srcFilter='all',srcExpanded=false,page=1,lastQuery='';const PAGE_SIZE=10;
 document.querySelectorAll('.seg button').forEach(b=>{
   b.setAttribute('aria-pressed',b.dataset.f===applyFilter);
   b.onclick=()=>{applyFilter=b.dataset.f;store.set('jobpilot.filter',applyFilter);page=1;
@@ -598,7 +602,7 @@ $('search').onclick=async()=>{
   const keyword=typed||skillQuery();
   if(!keyword){setStatus('Type a keyword, or add skill tags with letters or numbers.',true);$('keyword').focus();return}
   lastQuery=typed?'"'+typed+'"':'your skills ('+keyword+')';
-  srcFilter='all';page=1;
+  srcFilter='all';srcExpanded=false;page=1;
   setStatus(typed?'Searching 5+ job boards…':'No keyword, so searching by your skills: '+keyword+'…');$('search').disabled=true;
   $('jobs').innerHTML='<div class="jobs-list"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>';
   try{
@@ -687,7 +691,17 @@ function renderSourceFilter(list){
     b.textContent=label;const c=document.createElement('span');c.className='n';c.textContent=n;b.append(c);
     b.onclick=()=>{srcFilter=key;page=1;renderJobs()};box.append(b)};
   mk('all','All sources',list.length);
-  names.forEach(n=>mk(n,n,counts[n]));
+  const LIMIT=7;
+  const visible=srcExpanded||names.length<=LIMIT+1?names:names.slice(0,LIMIT);
+  if(srcFilter!=='all'&&!visible.includes(srcFilter))visible.push(srcFilter);
+  visible.forEach(n=>mk(n,n,counts[n]));
+  const hidden=names.length-visible.length;
+  if(hidden>0||srcExpanded&&names.length>LIMIT+1){
+    const t=document.createElement('button');t.type='button';t.className='more';
+    t.textContent=srcExpanded?'Show less':'+'+hidden+' more';
+    t.setAttribute('aria-expanded',srcExpanded);
+    t.onclick=()=>{srcExpanded=!srcExpanded;renderSourceFilter(list)};box.append(t);
+  }
 }
 function renderPager(pages,total){
   const nav=$('pager');nav.replaceChildren();

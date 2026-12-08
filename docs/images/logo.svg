@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 72" role="img" aria-label="JobPilot AI">
+  <defs>
+    <linearGradient id="jp-bg" x1="4" y1="2" x2="60" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#818cf8"/>
+      <stop offset=".5" stop-color="#6d4ef2"/>
+      <stop offset="1" stop-color="#7c3aed"/>
+    </linearGradient>
+    <linearGradient id="jp-glow" x1="32" y1="0" x2="32" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="jp-txt" x1="84" y1="0" x2="330" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4f46e5"/>
+      <stop offset="1" stop-color="#7c3aed"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(4 4)">
+    <rect width="64" height="64" rx="15" fill="url(#jp-bg)"/>
+    <rect width="64" height="64" rx="15" fill="url(#jp-glow)"/>
+    <path d="M7.5 52.5c4.5-3.2 9.2-5.6 15.5-7.6" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.1 5.2"/>
+    <path d="M12.5 31.5 52 14.5 31.6 37.6Z" fill="#fff"/>
+    <path d="M52 14.5 41 49.5 31.6 37.6Z" fill="#fff" fill-opacity=".8"/>
+    <path d="M31.6 37.6 30.6 47.2 36.2 43Z" fill="#fff" fill-opacity=".62"/>
+    <path d="M17 7.5l1.7 5.3 5.3 1.7-5.3 1.7-1.7 5.3-1.7-5.3-5.3-1.7 5.3-1.7z" fill="#6ee7b7"/>
+  </g>
+  <text x="84" y="49" font-family="'Plus Jakarta Sans','Segoe UI',Helvetica,Arial,sans-serif" font-size="36" font-weight="800" letter-spacing="-0.5" fill="#0f172a">JobPilot<tspan fill="url(#jp-txt)"> AI</tspan></text>
+</svg>
