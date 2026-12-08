@@ -148,6 +148,20 @@ textarea{resize:vertical;min-height:120px;line-height:1.6}
 .seg .n{min-width:20px;padding:0 6px;height:18px;border-radius:9px;background:#dfe3ee;font-size:11px;display:grid;place-items:center}
 .seg button[data-f="mail"] .n{background:var(--ok-soft);color:var(--ok)}
 .seg button[data-f="site"] .n{background:var(--warn-soft);color:var(--warn)}
+.srcf{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 14px}
+.srcf .lbl{font-size:12px;font-weight:600;color:var(--muted);margin-right:2px}
+.srcf button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:20px;font-size:12.5px;font-weight:600;color:var(--muted);background:#fff;border:1px solid #e3e7f0;transition:background .15s,color .15s,border-color .15s}
+.srcf button:hover{color:var(--ink);border-color:#c7cdf9}
+.srcf button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.srcf button:focus-visible{outline:2px solid #818cf8}
+.srcf .n{font-size:11px;opacity:.75}
+.pager{display:flex;justify-content:center;align-items:center;gap:6px;margin:16px 0 4px;flex-wrap:wrap}
+.pager button{all:unset;cursor:pointer;min-width:34px;height:34px;padding:0 10px;box-sizing:border-box;border-radius:9px;display:inline-grid;place-items:center;font-size:13px;font-weight:600;color:var(--ink);background:#fff;border:1px solid #e3e7f0}
+.pager button:hover:not(:disabled){border-color:#c7cdf9;color:var(--brand)}
+.pager button[aria-current="page"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.pager button:disabled{opacity:.4;cursor:default}
+.pager button:focus-visible{outline:2px solid #818cf8}
+.pager .info{font-size:12.5px;color:var(--muted);margin-left:8px}
 #status{font-size:13px;color:var(--muted)}
 #status.error{color:var(--err);background:var(--err-soft);padding:9px 12px;border-radius:10px}
 .jobs-list{display:flex;flex-direction:column;gap:12px}
@@ -321,7 +335,7 @@ code{font-family:ui-monospace,'Cascadia Code',Consolas,monospace;font-size:12.5p
     <h2>What role are you looking for?</h2>
     <p>Search Remotive, Arbeitnow, RemoteOK, Jobicy and Himalayas at once<span id="hero-js"></span>.</p>
     <div class="searchbar">
-      <div class="field"><svg class="i"><use href="#i-search"/></svg><label for="keyword" class="sr-only">Keyword</label><input id="keyword" value="dotnet" placeholder="e.g. Full Stack .NET Developer, angular, designer" autocomplete="off"></div>
+      <div class="field"><svg class="i"><use href="#i-search"/></svg><label for="keyword" class="sr-only">Keyword</label><input id="keyword" value="dotnet" placeholder="e.g. angular, .NET developer — or leave empty to match your skill tags" autocomplete="off"></div>
       <button class="btn lg" id="search"><svg class="i"><use href="#i-sparkle"/></svg>Search jobs</button>
     </div>
     <p id="keyword-hint"></p>
@@ -347,7 +361,9 @@ code{font-family:ui-monospace,'Cascadia Code',Consolas,monospace;font-size:12.5p
         <button data-f="mail" aria-pressed="false">✉ Apply by email <span class="n" id="f-mail">0</span></button>
         <button data-f="site" aria-pressed="false">↗ Apply on website <span class="n" id="f-site">0</span></button>
       </div>
+      <div class="srcf" id="src-filter" role="group" aria-label="Filter by source"></div>
       <div id="jobs"><div class="empty"><div class="art"><svg class="i"><use href="#i-search"/></svg></div><b>Start with a search</b>Type a role or keyword above. Upload your CV first to fill it in for you.</div></div>
+      <nav class="pager" id="pager" aria-label="Result pages"></nav>
     </div>
     <div class="sticky">
       <div class="card">
@@ -562,27 +578,38 @@ $('skill-add').onblur=()=>{const v=$('skill-add').value;if(v.trim()){addSkills(p
 
 // ---- Search ----
 let lastJobs=null,lastSources=null,applyFilter=store.get('jobpilot.filter','all');
+let srcFilter='all',page=1,lastQuery='';const PAGE_SIZE=10;
 document.querySelectorAll('.seg button').forEach(b=>{
   b.setAttribute('aria-pressed',b.dataset.f===applyFilter);
-  b.onclick=()=>{applyFilter=b.dataset.f;store.set('jobpilot.filter',applyFilter);
+  b.onclick=()=>{applyFilter=b.dataset.f;store.set('jobpilot.filter',applyFilter);page=1;
     document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(lastJobs)renderJobs()};
 });
 $('keyword').onkeydown=e=>{if(e.key==='Enter')$('search').click()};
+// Empty search box = search by the active skill tags (one request, max 5 skills, backend-safe characters only)
+function skillQuery(){
+  const parts=[];
+  for(const s of activeSkills()){const q=s.replace(/[^a-zA-Z0-9 .+#-]/g,' ').replace(/\s+/g,' ').trim();if(q&&!parts.includes(q))parts.push(q);if(parts.length===5)break}
+  let out='';for(const p of parts){if((out+' '+p).trim().length>80)break;out=(out+' '+p).trim()}
+  return out;
+}
 $('search').onclick=async()=>{
-  const keyword=$('keyword').value.trim();
-  if(!keyword){setStatus('Enter a keyword.',true);$('keyword').focus();return}
   if(!activeSkills().length){setStatus('Include at least one skill tag.',true);return}
-  setStatus('Searching 5+ job boards…');$('search').disabled=true;
+  const typed=$('keyword').value.trim();
+  const keyword=typed||skillQuery();
+  if(!keyword){setStatus('Type a keyword, or add skill tags with letters or numbers.',true);$('keyword').focus();return}
+  lastQuery=typed?'"'+typed+'"':'your skills ('+keyword+')';
+  srcFilter='all';page=1;
+  setStatus(typed?'Searching 5+ job boards…':'No keyword, so searching by your skills: '+keyword+'…');$('search').disabled=true;
   $('jobs').innerHTML='<div class="jobs-list"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>';
   try{
     const data=await callWebhook('jobpilot-search',{keyword});
     lastJobs=Array.isArray(data)?data:(data.jobs||[]);lastSources=data.sources||null;
     renderSources();
     const jobs=renderJobs();
-    if(!jobs.length){setStatus('0 jobs found for "'+keyword+'". Try a shorter keyword.');return}
+    if(!jobs.length){setStatus('0 jobs found for '+lastQuery+'. Try a shorter keyword or fewer skill tags.');return}
     const ok=(lastSources||[]).filter(s=>s.ok&&s.matched).map(s=>s.name.split(' ')[0]);
-    setStatus(jobs.length+' jobs'+(ok.length?' from '+ok.join(', '):'')+'. Sorted by skill match.');
-  }catch(e){setStatus(e.message,true);$('jobs').innerHTML='';const em=emptyState('Search failed','Check that the n8n workflows are active (Local AI & sources).');$('jobs').append(em)}
+    setStatus(jobs.length+' jobs for '+lastQuery+(ok.length?' from '+ok.join(', '):'')+'. Sorted by skill match.');
+  }catch(e){setStatus(e.message,true);$('jobs').innerHTML='';$('pager').replaceChildren();$('src-filter').replaceChildren();const em=emptyState('Search failed','Check that the n8n workflows are active (Local AI & sources).');$('jobs').append(em)}
   finally{$('search').disabled=false}
 };
 function emptyState(title,text){const d=document.createElement('div');d.className='empty';d.innerHTML='<div class="art">'+icon('search')+'</div>';const b=document.createElement('b');b.textContent=title;d.append(b,document.createTextNode(text));return d}
@@ -596,12 +623,19 @@ function renderJobs(){
   const nMail=jobs.filter(j=>j._emails.length).length;
   $('k-mail').textContent=nMail;
   $('f-all').textContent=jobs.length;$('f-mail').textContent=nMail;$('f-site').textContent=jobs.length-nMail;
-  if(!jobs.length){$('jobs').append(emptyState('No jobs found','Try a shorter or more general keyword.'));return jobs}
-  const shown=jobs.filter(j=>applyFilter==='all'||(applyFilter==='mail')===(j._emails.length>0));
-  if(!shown.length){$('jobs').append(emptyState(applyFilter==='mail'?'No jobs to apply by email':'No jobs to apply on a website',
-    applyFilter==='mail'?'None of these listings contain an email. Try another keyword or show all jobs.':'Every listing here takes applications by email.'));return jobs}
+  $('pager').replaceChildren();
+  if(!jobs.length){$('src-filter').replaceChildren();$('jobs').append(emptyState('No jobs found','Try a shorter or more general keyword.'));return jobs}
+  const byApply=jobs.filter(j=>applyFilter==='all'||(applyFilter==='mail')===(j._emails.length>0));
+  renderSourceFilter(byApply);
+  const shown=byApply.filter(j=>srcFilter==='all'||(j.source||'Remotive')===srcFilter);
+  if(!shown.length){
+    if(!byApply.length)$('jobs').append(emptyState(applyFilter==='mail'?'No jobs to apply by email':'No jobs to apply on a website',
+      applyFilter==='mail'?'None of these listings contain an email. Try another keyword or show all jobs.':'Every listing here takes applications by email.'));
+    else $('jobs').append(emptyState('No jobs from '+srcFilter,'Pick another source or "All sources".'));
+    return jobs}
+  const pages=Math.ceil(shown.length/PAGE_SIZE);page=Math.min(Math.max(1,page),pages);
   const list=document.createElement('div');list.className='jobs-list';
-  shown.forEach(j=>{
+  shown.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE).forEach(j=>{
     const c=j._c,lv=level(c.pct),em=j._emails;
     const el=document.createElement('article');el.className='job';
     const top=document.createElement('div');top.className='top';
@@ -639,7 +673,35 @@ function renderJobs(){
     el.append(top,chips,act);list.append(el);
   });
   $('jobs').append(list);
+  renderPager(pages,shown.length);
   return jobs;
+}
+// Source filter: one button per board/publisher present in the current results (counts follow the email/website filter)
+function renderSourceFilter(list){
+  const box=$('src-filter');box.replaceChildren();
+  const counts={};list.forEach(j=>{const s=j.source||'Remotive';counts[s]=(counts[s]||0)+1});
+  const names=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]||a.localeCompare(b));
+  if(srcFilter!=='all'&&!counts[srcFilter])srcFilter='all';
+  const lbl=document.createElement('span');lbl.className='lbl';lbl.textContent='Source:';box.append(lbl);
+  const mk=(key,label,n)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',srcFilter===key);
+    b.textContent=label;const c=document.createElement('span');c.className='n';c.textContent=n;b.append(c);
+    b.onclick=()=>{srcFilter=key;page=1;renderJobs()};box.append(b)};
+  mk('all','All sources',list.length);
+  names.forEach(n=>mk(n,n,counts[n]));
+}
+function renderPager(pages,total){
+  const nav=$('pager');nav.replaceChildren();
+  if(pages<=1)return;
+  const go=p=>{page=p;renderJobs();$('jobs').scrollIntoView({behavior:'smooth',block:'start'})};
+  const mk=(label,p,opts={})=>{const b=document.createElement('button');b.type='button';b.textContent=label;
+    if(opts.aria)b.setAttribute('aria-label',opts.aria);if(p===page&&!opts.nav)b.setAttribute('aria-current','page');
+    b.disabled=!!opts.disabled;b.onclick=()=>go(p);nav.append(b)};
+  mk('‹',page-1,{nav:true,disabled:page===1,aria:'Previous page'});
+  const nums=[...new Set([1,page-1,page,page+1,pages])].filter(p=>p>=1&&p<=pages).sort((a,b)=>a-b);
+  let prev=0;for(const p of nums){if(p-prev>1){const d=document.createElement('span');d.className='info';d.textContent='…';nav.append(d)}mk(String(p),p,{aria:'Page '+p});prev=p}
+  mk('›',page+1,{nav:true,disabled:page===pages,aria:'Next page'});
+  const info=document.createElement('span');info.className='info';
+  info.textContent=((page-1)*PAGE_SIZE+1)+'–'+Math.min(page*PAGE_SIZE,total)+' of '+total;nav.append(info);
 }
 function renderSources(){
   const box=$('sources');box.replaceChildren();
