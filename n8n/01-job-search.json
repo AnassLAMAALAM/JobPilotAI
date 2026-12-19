@@ -253,7 +253,7 @@
           ]
         },
         "options": {
-          "timeout": 20000
+          "timeout": 40000
         },
         "sendQuery": true,
         "queryParameters": {
@@ -268,7 +268,7 @@
             },
             {
               "name": "num_pages",
-              "value": "1"
+              "value": "3"
             }
           ]
         },

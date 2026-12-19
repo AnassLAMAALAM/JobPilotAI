@@ -967,10 +967,11 @@ async function sendApplication(toSelf){
   if(!ok)return;
   ['send','send-self'].forEach(id=>$(id).disabled=true);sendNote('Sending…');
   try{
-    const data=await callWebhook('jobpilot-send',{confirmed:true,from,fromName,to,subject,body,cv:cv?{name:cv.name,mimeType:cv.mime,base64:cv.b64}:null});
+    const data=await callWebhook('jobpilot-send',{confirmed:true,from,fromName,to,subject,body,job:selected?{title:selected.title||'',company:selected.company_name||'',url:selected.url||'',source:selected.source||''}:null,test:!!toSelf,cv:cv?{name:cv.name,mimeType:cv.mime,base64:cv.b64}:null});
     if(!data.sent)throw Error(data.error||'The email was not sent.');
     const list=store.get('jobpilot.sent',[]);list.unshift({to,subject,cv:!!cv,test:toSelf,at:Date.now()});store.set('jobpilot.sent',list.slice(0,20));
     renderSent();sendNote((toSelf?'Test sent to ':'Application sent to ')+to+'.','ok');toast((toSelf?'Test sent to ':'Application sent to ')+to,'ok');
+    if(!toSelf)logApplication('email',to);
   }catch(e){
     const m=e.message,cred='In n8n (localhost:5678) open Credentials → "JobPilot Gmail SMTP".';
     let hint='Not sent: '+m;
@@ -983,7 +984,19 @@ async function sendApplication(toSelf){
 }
 $('send').onclick=()=>sendApplication(false);
 $('send-self').onclick=()=>sendApplication(true);
-$('apply-site').onclick=()=>{if(selected&&selected.url)window.open(selected.url,'_blank','noopener')};
+$('apply-site').onclick=()=>{if(selected&&selected.url){window.open(selected.url,'_blank','noopener');logApplication('website',selected.url)}};
+// Google Sheets tracker: one row per real application (n8n workflow 04). Runs in the background;
+// a failure never blocks applying, it only shows a notice.
+async function logApplication(via,target){
+  if(!selected)return;
+  const j=selected;
+  try{
+    const r=await callWebhook('jobpilot-log',{via,target,jobTitle:j.title,company:j.company_name,source:j.source||'',
+      matchPct:j._c?j._c.pct:null,jobUrl:j.url||''});
+    if(r&&r.logged)toast('Saved to your Google Sheet','ok');
+    else throw Error((r&&r.error)||'not saved');
+  }catch(e){toast('Applied, but not saved to Google Sheet. Check workflow 04 in n8n.','err')}
+}
 
 // ---- Service check (n8n reachable through nginx) ----
 async function checkServices(){

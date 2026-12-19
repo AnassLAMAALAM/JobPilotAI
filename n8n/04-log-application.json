@@ -1,0 +1,153 @@
+{
+  "name": "JobPilot AI - Log Application",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "jobpilot-log",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-log",
+      "name": "Webhook Log",
+      "webhookId": "c20abe7e-3b05-480f-a5a1-650096b81ed0",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 320]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build one clean row for the Applications sheet. Plain text only, length-limited.\nconst b = $input.first().json.body || {};\nconst txt = (v, max) => String(v == null ? '' : v).replace(/[\\r\\n\\t]+/g, ' ').trim().slice(0, max);\n// Neutralise anything a spreadsheet could read as a formula (=, +, -, @).\nconst safe = s => /^[=+\\-@]/.test(s) ? \"'\" + s : s;\nconst title = txt(b.jobTitle, 200);\nif (!title) return [{ json: { ok: false, error: 'jobTitle is required' } }];\nconst via = b.via === 'email' ? 'Email' : 'Website';\nconst url = txt(b.jobUrl, 500);\nconst pct = Number(b.matchPct);\nreturn [{ json: { ok: true, row: {\n  'Date': $now.toFormat('yyyy-MM-dd HH:mm'),\n  'Job title': safe(title),\n  'Company': safe(txt(b.company, 150) || 'Unknown'),\n  'Source': safe(txt(b.source, 80)),\n  'Applied via': via,\n  'Sent to / page': safe(txt(b.target, 500)),\n  'Match %': Number.isFinite(pct) ? Math.max(0, Math.min(100, Math.round(pct))) + '%' : '',\n  'Status': via === 'Email' ? 'Sent' : 'Application page opened',\n  'Job link': /^https?:\\/\\//i.test(url) ? url : ''\n} } }];"
+      },
+      "id": "prepare-row",
+      "name": "Prepare Row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [420, 320]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.ok }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "is-valid-row",
+      "name": "Is Valid",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [640, 320]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: $input.first().json.row }];"
+      },
+      "id": "row-fields",
+      "name": "Row Fields",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [860, 220]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "PASTE_YOUR_GOOGLE_SHEET_URL_HERE",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Applications",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "append-sheet",
+      "name": "Append to Google Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [1080, 220],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ logged: true, at: $('Row Fields').item.json['Date'] }) }}",
+        "options": {}
+      },
+      "id": "respond-logged",
+      "name": "Respond Logged",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1300, 140]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ logged: false, error: String(($json.error && $json.error.message) || $json.error || 'Not saved. Check the Google Sheets credential and the sheet URL in n8n.') }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "respond-log-error",
+      "name": "Respond Error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1300, 400]
+    },
+    {
+      "parameters": {
+        "content": "# JobPilot AI | Log applications\nAppends ONE row to the **Applications** tab of your Google Sheet each time you apply from the dashboard (email sent, or company page opened). Test emails to yourself are not logged.\nNeeds a **Google Sheets OAuth2** credential and your sheet URL in **Append to Google Sheet**. Values are written as plain text (RAW).",
+        "height": 190,
+        "width": 680
+      },
+      "id": "sticky-log",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [180, 20]
+    }
+  ],
+  "connections": {
+    "Webhook Log": {
+      "main": [[{ "node": "Prepare Row", "type": "main", "index": 0 }]]
+    },
+    "Prepare Row": {
+      "main": [[{ "node": "Is Valid", "type": "main", "index": 0 }]]
+    },
+    "Is Valid": {
+      "main": [
+        [{ "node": "Row Fields", "type": "main", "index": 0 }],
+        [{ "node": "Respond Error", "type": "main", "index": 0 }]
+      ]
+    },
+    "Row Fields": {
+      "main": [[{ "node": "Append to Google Sheet", "type": "main", "index": 0 }]]
+    },
+    "Append to Google Sheet": {
+      "main": [
+        [{ "node": "Respond Logged", "type": "main", "index": 0 }],
+        [{ "node": "Respond Error", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}

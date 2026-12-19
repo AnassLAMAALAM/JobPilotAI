@@ -9,12 +9,24 @@
 [![Local AI](https://img.shields.io/badge/AI-Llama%203.2%20·%20local-4f46e5)](#-architecture)
 [![Backend](https://img.shields.io/badge/backend-n8n-ea4b71)](#-n8n-workflows)
 [![Docker](https://img.shields.io/badge/run%20with-Docker%20Compose-0db7ed)](#-quick-start)
+[![Email](https://img.shields.io/badge/emails-designed%20HTML-f59e0b)](#-the-application-email)
+[![Start](https://img.shields.io/badge/start-one%20click%20(.bat)-10b981)](#-quick-start)
 
 <sub>UCA academic prototype · built by <b>Anass Lamaalam</b></sub>
 
 <br>
 
 <img src="docs/images/banner.png" alt="JobPilot AI: search LinkedIn, Indeed and 5 remote job boards at once, with an instant skill match and a private local AI analysis" width="900">
+
+</div>
+
+<br>
+
+<div align="center">
+
+| 🔎 **6** | 💼 **~30** | 🧠 **0 €** | ✉️ **1 click** | 🙋 **100 %** |
+| :--: | :--: | :--: | :--: | :--: |
+| job sources per search | LinkedIn / Indeed jobs per search | cloud AI cost (local Llama 3.2) | to apply with your CV | of emails confirmed by you |
 
 </div>
 
@@ -27,7 +39,8 @@ Job hunting means opening ten tabs, reading hundreds of listings, and guessing w
 - 🔎 **One search, six sources.** LinkedIn, Indeed and other boards (through JSearch), plus Remotive, Arbeitnow, RemoteOK, Jobicy and Himalayas, merged and de-duplicated.
 - 🎯 **Your match, instantly.** Every job gets a match percentage based on *your* skill tags, with green chips for the skills you have and grey chips for the ones it asks for.
 - 🧠 **Private AI analysis.** A local **Llama 3.2** model (via Ollama) explains the fit. Your profile is never sent to a cloud AI.
-- ✉️ **Apply in one click.** If a listing contains an email, JobPilot sends your application with your CV attached. Otherwise it opens the company's application page. You always confirm first.
+- ✉️ **Apply in one click.** If a listing contains an email, JobPilot sends a **professionally designed email** with your CV attached. Otherwise it opens the company's application page. You always confirm first.
+- 📊 **Never lose track.** Every application is saved as a row in your own **Google Sheet**.
 
 No paid API, no cloud AI bill and no custom backend server: just **n8n**, **Ollama** and a static dashboard, all in Docker.
 
@@ -40,7 +53,9 @@ No paid API, no cloud AI bill and no custom backend server: just **n8n**, **Olla
 - [n8n workflows](#-n8n-workflows)
 - [Job sources](#-job-sources)
 - [Quick start](#-quick-start)
+- [The application email](#-the-application-email)
 - [Sending applications (Gmail)](#-sending-applications-gmail)
+- [Google Sheets tracker](#-google-sheets-tracker)
 - [Performance notes](#-performance-notes)
 - [API / webhook contracts](#-api--webhook-contracts)
 - [Security and privacy](#-security-and-privacy)
@@ -55,9 +70,9 @@ No paid API, no cloud AI bill and no custom backend server: just **n8n**, **Olla
 | :--: | --- | --- |
 | **1** | **Add your profile** | Drop your CV (PDF, DOCX or TXT). Your name, email, job title and skills are read **in the browser**, and the CV never leaves your computer unless you send it. |
 | **2** | **Search** | Type a role like `angular`, or **leave the box empty** to search with your skill tags. Six sources are queried at once. |
-| **3** | **Filter** | Sort by match, then narrow down by **source** (LinkedIn, Indeed, Himalayas…) and by **how to apply** (✉ email or ↗ website). Results are split into pages of 10. |
+| **3** | **Filter** | Sort by match, then narrow down by **source** (LinkedIn, Indeed, Himalayas…) and by **how to apply**: **✉ Apply by email** shows only the jobs you can apply to by email, **↗ Apply on website** the rest. Results are split into pages of 10. |
 | **4** | **Analyze** | Click **Analyze with AI** on a job. The local model returns a score, the matching and missing skills, and a short explanation. |
-| **5** | **Apply** | Review the generated message, attach your CV and send it, or open the company's application page. |
+| **5** | **Apply** | Review the generated message, attach your CV and confirm. The company receives a designed HTML email; the application is logged in Google Sheets. |
 
 ## 🖼 Screens
 
@@ -75,7 +90,7 @@ No paid API, no cloud AI bill and no custom backend server: just **n8n**, **Olla
 | --- | :--: |
 | Search **6 sources at once**: Remotive, Arbeitnow, RemoteOK, Jobicy, Himalayas, and **LinkedIn / Indeed / Glassdoor / Monster…** through JSearch | ✅ JSearch needs a free key |
 | **Empty search = search by your skill tags** (one request, up to 5 skills) | ✅ |
-| Up to **150 jobs** per search, merged, de-duplicated and ranked | ✅ |
+| Up to **150 jobs** per search, merged, de-duplicated and ranked (JSearch reads **3 pages ≈ 30 LinkedIn / Indeed jobs**) | ✅ |
 | **Instant match %** per job, with green (you have it) and grey (missing) skill chips | ✅ |
 | **Filter by source** (top 7 shown, "+N more" for the rest) and by **apply by email / on website** | ✅ |
 | **Pagination**: 10 jobs per page | ✅ |
@@ -83,7 +98,10 @@ No paid API, no cloud AI bill and no custom backend server: just **n8n**, **Olla
 | **CV upload** (drag & drop), read in the browser: name, email, job title and skills (PDF, DOCX, TXT) | ✅ |
 | **Local AI fit analysis** with Llama 3.2 via Ollama, using a strict scoring prompt (score, matching skills, missing skills, explanation) | ✅ |
 | **Smart apply**: email the company with your CV when the listing has an address, otherwise open its application page | ✅ always confirmed |
-| "Send test to myself" and a history of sent applications | ✅ |
+| **Designed HTML email**: gradient header, job card with "Ver la oferta" link, CV chip, signature (plain-text copy included) | ✅ new |
+| "Send test to myself" (with a yellow **PRUEBA** banner) and a history of sent applications | ✅ |
+| **One-click start** with `start-jobpilot.bat` (Windows) | ✅ new |
+| **Google Sheets tracker**: one row per application (date, job, company, source, email or website, match %, status, link) | ✅ needs a Google sign-in in n8n |
 | Shareable searches: `http://localhost:8080/?q=angular` | ✅ |
 | Fully automatic sending with no review | ⛔ by design |
 | Multi-user accounts / public deployment | ⛔ local demo only |
@@ -93,16 +111,17 @@ No paid API, no cloud AI bill and no custom backend server: just **n8n**, **Olla
 ```mermaid
 flowchart LR
   B["Browser dashboard<br/>localhost:8080"] -->|"/webhook/*"| N["nginx<br/>static files + reverse proxy"]
-  N --> W["n8n<br/>3 webhook workflows"]
+  N --> W["n8n<br/>4 webhook workflows"]
   W -->|search| J["Job sources<br/>Remotive · Arbeitnow · RemoteOK<br/>Jobicy · Himalayas · JSearch*"]
   W -->|match| O["Ollama<br/>Llama 3.2 · local"]
   W -->|send| G["Gmail SMTP<br/>app password"]
+  W -->|log| S["Google Sheets<br/>Applications tab"]
   B -. "CV kept in localStorage<br/>(never uploaded)" .- B
 ```
 
 <sub>* JSearch (LinkedIn, Indeed… via Google for Jobs) answers once you add your own free RapidAPI key.</sub>
 
-The dashboard is plain **HTML/CSS/JavaScript** served by nginx. **n8n is the whole backend**, reached through three production webhooks. Ollama runs in its own container, and the AI step makes no outbound calls.
+The dashboard is plain **HTML/CSS/JavaScript** served by nginx. **n8n is the whole backend**, reached through four production webhooks. Ollama runs in its own container, and the AI step makes no outbound calls.
 
 ## 🔁 n8n workflows
 
@@ -122,9 +141,13 @@ Builds a strict scoring prompt (no credit for skills you didn't list, and a low 
 
 **3 · Send application**: `n8n/03-send-application.json` → `POST /webhook/jobpilot-send`
 
-Validates the request (user confirmation, valid addresses, CV of 2 MB or less), sends one email through Gmail with the CV attached, and returns a clear error otherwise.
+Validates the request (user confirmation, valid addresses, CV of 2 MB or less), builds a **designed HTML email** (plus a plain-text copy), sends it through Gmail with the CV attached, and returns a clear error otherwise.
 
 <img src="docs/images/workflow-send-application.svg" alt="Send Application workflow: Webhook, Validate Request, IF valid, Send Email with success and error branches" width="100%">
+
+**4 · Log application**: `n8n/04-log-application.json` → `POST /webhook/jobpilot-log`
+
+After a real application (an email sent, or the company's page opened; never a test email), the dashboard sends one row here. The workflow cleans it, neutralises anything a spreadsheet could treat as a formula, and appends it to the **Applications** tab as plain text. If it fails, the application itself is not affected.
 
 ## 🌍 Job sources
 
@@ -152,6 +175,10 @@ Each job links back to its original listing. Credit the source and respect each 
 
 **Prerequisites:** Docker Desktop (WSL2) or Docker Engine · 8 GB RAM minimum (16 GB comfortable) · a few GB of disk · ports `5678` and `8080` free.
 
+> 🖱 **Windows, the easy way:** double-click **`start-jobpilot.bat`**. It starts Docker Desktop if needed, runs `docker compose up -d`, downloads the AI model the first time and opens the dashboard and n8n. Forgot the n8n password? Double-click **`reset-n8n-login.bat`**.
+
+**Manual start:**
+
 ```powershell
 # 1. From the repo root, start everything
 docker compose up -d
@@ -161,9 +188,9 @@ docker compose ps
 docker compose exec ollama ollama pull llama3.2:1b
 ```
 
-**3. Import the workflows.** Open **http://localhost:5678**, finish the n8n owner setup, then import `n8n/01-job-search.json`, `n8n/02-ai-matching.json` and `n8n/03-send-application.json`.
+**3. Import the workflows.** Open **http://localhost:5678**, finish the n8n owner setup, then import `n8n/01-job-search.json`, `n8n/02-ai-matching.json`, `n8n/03-send-application.json` and `n8n/04-log-application.json`.
 
-**4. Activate all three.** n8n imports workflows as *inactive*, and an inactive webhook returns `404`. Click **Activate** (newer n8n: **Publish**) on each.
+**4. Activate them.** n8n imports workflows as *inactive*, and an inactive webhook returns `404`. Click **Activate** (newer n8n: **Publish**) on the first three. Publish the fourth after the [Google Sheets setup](#-google-sheets-tracker).
 
 **5. Try it.** Open **http://localhost:8080**, go to **My profile & CV**, drop your CV, then **Discover jobs → Search jobs**.
 
@@ -179,6 +206,19 @@ docker compose logs --tail=80 n8n
 
 **Forgot the n8n password?** Run `docker compose exec n8n n8n user-management:reset`, then `docker compose restart n8n` and create a new owner. Workflows and credentials are kept.
 
+## 💌 The application email
+
+Companies don't receive a plain block of text. The **Validate Request** node of workflow 3 turns your message into a clean, branded email that works in Gmail and Outlook:
+
+<p align="center"><img src="docs/images/email-preview.png" alt="Designed application email: purple JobPilot AI header with the subject, a job card with title, company and a link to the listing, the message, a CV attached chip and the candidate's signature" width="520"></p>
+
+- 🟣 **Header** with the subject of the application
+- 🗂 **Job card**: title, company and a **Ver la oferta →** link to the listing
+- 📎 **CV chip** when your CV is attached
+- ✍️ **Signature** with your name and a clickable email
+- 🟡 **PRUEBA banner** on test emails sent to yourself, so a test is never confused with a real application
+- 🛡 Everything you type is escaped, so a job title or message can't inject HTML
+
 ## ✉ Sending applications (Gmail)
 
 1. Turn on 2-Step Verification for your Google account and create an **app password** at https://myaccount.google.com/apppasswords. Your normal Gmail password is refused (error `534`).
@@ -186,6 +226,30 @@ docker compose logs --tail=80 n8n
 3. In the dashboard, set **Your email** to that same Gmail address and use **Send test to myself** first.
 
 When a listing contains an email (including disguised ones like `jobs [at] acme [dot] io`), **Apply** sends to that address. Otherwise the button becomes **Open company application page**. You always confirm before anything is sent.
+
+## 📊 Google Sheets tracker
+
+Every application you make is added as a row to your own Google Sheet:
+
+| Date | Job title | Company | Source | Applied via | Sent to / page | Match % | Status | Job link |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-11 10:30 | Angular developer | Hays | LinkedIn | Website | https://linkedin.com/jobs/… | 50% | Application page opened | https://linkedin.com/jobs/… |
+
+**One-time setup (about 10 minutes):**
+
+1. **Create the sheet.** In Google Sheets, create a spreadsheet, rename the first tab to **`Applications`**, and paste this header row into row 1:
+   ```text
+   Date	Job title	Company	Source	Applied via	Sent to / page	Match %	Status	Job link
+   ```
+2. **Create a Google Cloud OAuth client.** At https://console.cloud.google.com, create a project, enable the **Google Sheets API** and the **Google Drive API**, and set up the **OAuth consent screen** (External, and add your Gmail as a **test user**). Under **Credentials → Create credentials → OAuth client ID**, choose **Web application** and add this authorized redirect URI:
+   ```text
+   http://localhost:5678/rest/oauth2-credential/callback
+   ```
+3. **Connect n8n.** In n8n (http://localhost:5678) create a **Google Sheets OAuth2 API** credential, paste the Client ID and Client Secret, and click **Sign in with Google**.
+4. **Point the workflow at your sheet.** Open **JobPilot AI - Log Application**, then the **Append to Google Sheet** node: select the credential and replace `PASTE_YOUR_GOOGLE_SHEET_URL_HERE` with your sheet's URL. Save, then **Publish**. n8n refuses to publish until the credential is set.
+5. **Apply to a job** from the dashboard. A *"Saved to your Google Sheet"* notice confirms the row.
+
+> ⚠️ While your Google app is in **Testing** mode, Google expires the sign-in after **7 days**. If rows stop appearing, open the credential in n8n and click **Sign in with Google** again.
 
 ## ⚡ Performance notes
 
@@ -203,6 +267,7 @@ All are **POST** endpoints, reached through nginx:
 | `/webhook/jobpilot-search` | `{ "keyword": "angular" }` | `{ "keyword", "jobs": [{ id, title, company_name, candidate_required_location, url, category, tags[], description, posted, source }], "sources": [{ name, ok, fetched, matched }] }` |
 | `/webhook/jobpilot-match` | `{ "skills": "C#, .NET", "jobTitle": "...", "jobDescription": "..." }` | `{ "analysis": "Score: …/100\nMatching skills: …\nMissing or unconfirmed: …\nExplanation: …" }` |
 | `/webhook/jobpilot-send` | `{ "confirmed": true, "from", "fromName", "to", "subject", "body", "cv": { "name", "mimeType", "base64" } \| null }` | `{ "sent": true, "to", "at" }` or HTTP 400 `{ "sent": false, "error" }` |
+| `/webhook/jobpilot-log` | `{ "via": "email" \| "website", "target", "jobTitle", "company", "source", "matchPct", "jobUrl" }` | `{ "logged": true, "at" }` or HTTP 400 `{ "logged": false, "error" }` |
 
 The AI score is a **heuristic, not a hiring probability**.
 
@@ -223,11 +288,13 @@ The AI score is a **heuristic, not a hiring probability**.
 | A source shows *not available* | That API is down or rate-limited; the others still work |
 | JSearch: *"You are not subscribed to this API"* | The key belongs to a RapidAPI app without a JSearch subscription. Copy the key of the subscribed app |
 | JSearch: *"Endpoint '/search' does not exist"* | Use `https://jsearch.p.rapidapi.com/search-v2` in the **JSearch API** node |
+| No jobs under **✉ Apply by email** | Most listings only have a website link. Try broad keywords: `angular`, `react developer`, `software engineer`, `python developer` |
 | Few LinkedIn / Indeed results in a skills search | Google for Jobs wants *all* skills at once: use 2–3 skill tags or a single keyword |
 | "Analyze with AI" never answers | See [Performance notes](#-performance-notes) |
 | `534 Application-specific password required` | Use a Gmail **app password** |
 | Email "sent" but not received | Check the recipient's spam folder and your Gmail **Sent** folder |
-| Forgot the n8n login | `docker compose exec n8n n8n user-management:reset` |
+| *"Applied, but not saved to Google Sheet"* | Workflow 04 isn't published, the sheet URL is still the placeholder, or the Google sign-in expired (7 days in Testing mode) |
+| Forgot the n8n login | Double-click `reset-n8n-login.bat` (or `docker compose exec n8n n8n user-management:reset`) |
 | Windows freezes / containers get killed | Lower `memory=` in `.wslconfig` |
 
 ## 📁 Repository structure
@@ -236,6 +303,8 @@ The AI score is a **heuristic, not a hiring probability**.
 JobPilotAI/
 ├── README.md
 ├── docker-compose.yml
+├── start-jobpilot.bat             # one-click start (Windows)
+├── reset-n8n-login.bat            # reset the n8n owner login
 ├── web/
 │   ├── index.html                 # dashboard (4 screens) and all browser logic
 │   ├── logo.svg                   # app logo and favicon
@@ -243,10 +312,11 @@ JobPilotAI/
 ├── n8n/
 │   ├── 01-job-search.json         # multi-source search workflow
 │   ├── 02-ai-matching.json        # local AI workflow
-│   ├── 03-send-application.json   # reviewed email sending with CV attachment
+│   ├── 03-send-application.json   # designed HTML email with CV attachment, after review
+│   ├── 04-log-application.json    # Google Sheets application tracker
 │   └── build_workflows.py         # original generator (out of date; edit the JSON instead)
 └── docs/
-    ├── images/                    # logo, banner, screenshots, workflow diagrams
+    ├── images/                    # logo, banner, screenshots, workflow diagrams, email preview
     ├── render_workflows.py        # draws docs/images/workflow-*.svg from n8n/*.json
     ├── FUNCTIONAL_SPECIFICATION.md
     ├── SETUP_GUIDE.md
@@ -257,20 +327,21 @@ JobPilotAI/
 
 ## 📋 Project status
 
-**A working prototype, tested end to end:** the stack boots, all three workflows run once activated, a search returns up to 150 jobs from six sources (including LinkedIn and Indeed through JSearch), the local model returns structured analyses, and applications with the CV attached are delivered through Gmail.
+**A working prototype, tested end to end:** the stack boots, all four workflows run once activated, a search returns up to 150 jobs from six sources (including LinkedIn and Indeed through JSearch), the local model returns structured analyses, applications are delivered through Gmail as designed HTML emails with the CV attached, and every application is logged in Google Sheets.
 
-**Next steps:** Google Sheets tracking of jobs and applications ([`docs/GOOGLE_INTEGRATIONS.md`](docs/GOOGLE_INTEGRATIONS.md)), machine-readable AI output, authentication, and a hosted demo.
+**Next steps:** machine-readable AI output, authentication, and a hosted demo.
 
 ## 🎓 Academic deliverables
 
 UCA's n8n assignment asks for **at least one AI service, three external non-AI services, a human interaction point, responsible use, a sticky note with project and author, exported JSON, and a 4–6 minute video**. JobPilot AI covers:
 
 - **AI service:** local Llama 3.2 through Ollama.
-- **External non-AI services:** five public job-board APIs, JSearch (RapidAPI) and Gmail (SMTP).
+- **External non-AI services:** five public job-board APIs, JSearch (RapidAPI), Gmail (SMTP) and Google Sheets.
 - **Human interaction:** the dashboard, with review and confirmation before every send.
 - **Responsible use:** no scraping of sites that forbid it, local AI, CV kept in the browser, explicit consent before sending.
-- **Sticky notes:** one in every workflow.
-- **Exported JSON:** the three files in `n8n/`.
+- **Sticky notes:** one in every workflow, with the project name and the author, **Anass Lamaalam**.
+- **Exported JSON:** the four files in `n8n/`.
+- **Video:** 🎬 _add your YouTube link here_
 
 See the [Functional Specification](docs/FUNCTIONAL_SPECIFICATION.md), [Test Plan](docs/TEST_PLAN.md) and [Setup Guide](docs/SETUP_GUIDE.md).
 
@@ -278,4 +349,10 @@ See the [Functional Specification](docs/FUNCTIONAL_SPECIFICATION.md), [Test Plan
 
 No license file is included yet. Add one (for example MIT) before others reuse the code.
 
-<div align="center"><sub>Made with n8n, Ollama and a lot of job listings · <b>JobPilot AI</b></sub></div>
+<div align="center">
+
+**JobPilot AI** · Máster UCA · Interacción y Experiencia del Usuario
+
+<sub>Made with ❤️, n8n, Ollama and a lot of job listings · by <b>Anass Lamaalam</b></sub>
+
+</div>
